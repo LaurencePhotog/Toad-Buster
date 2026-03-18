@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@layer base {
+  :root {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+  }
+
+  body {
+    @apply bg-gray-950 text-gray-100 font-sans antialiased;
+  }
+
+  * {
+    @apply border-gray-800;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-gray-900 border border-gray-800 rounded-xl p-4;
+  }
+
+  .btn-primary {
+    @apply bg-toad-600 hover:bg-toad-500 text-white font-semibold px-4 py-2 rounded-lg transition-colors;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-800 hover:bg-gray-700 text-gray-100 font-medium px-4 py-2 rounded-lg transition-colors;
+  }
+
+  .btn-danger {
+    @apply bg-red-700 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-lg transition-colors;
+  }
+
+  .input {
+    @apply bg-gray-800 border border-gray-700 text-gray-100 placeholder-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-toad-500 focus:border-transparent w-full;
+  }
+
+  .badge-bronze {
+    @apply bg-amber-900/50 border-amber-700/50 text-amber-300;
+  }
+
+  .badge-silver {
+    @apply bg-gray-700/50 border-gray-500/50 text-gray-300;
+  }
+
+  .badge-gold {
+    @apply bg-yellow-900/50 border-yellow-600/50 text-yellow-300;
+  }
+
+  .badge-platinum {
+    @apply bg-teal-900/50 border-teal-500/50 text-teal-300;
+  }
+
+  .activity-low { @apply text-blue-400; }
+  .activity-medium { @apply text-yellow-400; }
+  .activity-high { @apply text-orange-400; }
+  .activity-peak { @apply text-red-400; }
+}
+
+/* Leaflet overrides */
+.leaflet-container {
+  background-color: #111827 !important;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.7) saturate(0.8);
+}

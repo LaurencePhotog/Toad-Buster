@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  bio           String?
+  avatarUrl     String?
+  location      String?
+  // For quick location display
+  latitude      Float?
+  longitude     Float?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  busts         Bust[]
+  comments      Comment[]
+  likes         Like[]
+  badges        UserBadge[]
+  following     Follow[]  @relation("Follower")
+  followers     Follow[]  @relation("Following")
+  notifications Notification[]
+}
+
+model Bust {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Location
+  latitude    Float
+  longitude   Float
+  locationName String?
+
+  // Bust details
+  quantity    Int       @default(1)
+  method      String    // humane-capture, freeze, other
+  notes       String?
+  photoUrl    String?
+
+  // Weather snapshot at time of bust
+  weatherTemp    Float?
+  weatherDesc    String?
+  weatherIcon    String?
+  weatherHumidity Int?
+
+  // Time
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  comments    Comment[]
+  likes       Like[]
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  bustId    String
+  userId    String
+  content   String
+  bust      Bust     @relation(fields: [bustId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  bustId    String
+  userId    String
+  bust      Bust     @relation(fields: [bustId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([bustId, userId])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  description String
+  icon        String      // emoji
+  tier        String      // bronze, silver, gold, platinum
+  criteria    String      // JSON describing unlock criteria
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt  DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // follow, like, comment, badge
+  message   String
+  read      Boolean  @default(false)
+  linkUrl   String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
